@@ -107,6 +107,16 @@ options.guiScale.small=Small
 options.guiScale.normal=Normal
 options.guiScale.large=Large
 options.advancedOpengl=Advanced OpenGL
+options.brightness=Brightness
+options.pauseOnLostFocus=Pause on Lost Focus
+options.showSubtitles=Show Subtitles
+options.reducedDebugInfo=Reduced Debug Info
+options.heldItemTooltips=Held Item Tooltips
+options.advancedItemTooltips=Advanced Item Tooltips
+options.sneakMode=Sneak
+options.autoJump=Auto-Jump
+options.mode.hold=Hold
+options.mode.toggle=Toggle
 
 performance.max=Max FPS
 performance.balanced=Balanced

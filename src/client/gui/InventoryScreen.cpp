@@ -1,4 +1,5 @@
 #include "client/gui/InventoryScreen.h"
+#include "client/gui/CreativeSearchScreen.h"
 
 #include <cmath>
 
@@ -181,6 +182,13 @@ void InventoryScreen::render(int_t xm, int_t ym, float a)
 		glEnable(GL_DEPTH_TEST);
 	}
 
+	if (minecraft.gameMode != nullptr && minecraft.gameMode->isCreativeMode())
+	{
+		fill(imageWidth - 27, 4, imageWidth - 5, 23, 0xFF404040);
+		fill(imageWidth - 26, 5, imageWidth - 6, 22, 0xFF101010);
+		drawCenteredString(font, u"...", imageWidth - 16, 10, 0xFFFFFFFF);
+	}
+
 	ItemInstance *carried = minecraft.player->inventory.getCarried();
 	if (carried != nullptr && !carried->isEmpty())
 	{
@@ -255,6 +263,13 @@ void InventoryScreen::mouseClicked(int_t x, int_t y, int_t buttonNum)
 
 	int_t xo = getGuiLeft();
 	int_t yo = getGuiTop();
+	if (buttonNum == 0 && minecraft.gameMode != nullptr && minecraft.gameMode->isCreativeMode()
+		&& x >= xo + imageWidth - 27 && x < xo + imageWidth - 5
+		&& y >= yo + 4 && y < yo + 23)
+	{
+		minecraft.setScreen(Util::make_shared<CreativeSearchScreen>(minecraft, minecraft.screen));
+		return;
+	}
 	bool outside = x < xo || y < yo || x >= xo + imageWidth || y >= yo + imageHeight;
 	int_t protocolSlot = -1;
 	if (outside)

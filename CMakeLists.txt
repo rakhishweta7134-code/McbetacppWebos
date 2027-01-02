@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.14)
 
 project(McBetaCpp
-	VERSION 1.1
+	VERSION 1.2.4
 	DESCRIPTION "A game about placing blocks to build anything you can imagine."
 	LANGUAGES C CXX
 )
@@ -51,6 +51,8 @@ set(McBetaCpp_SOURCES
 
 	"src/client/gamemode/GameMode.cpp"
 	"src/client/gamemode/GameMode.h"
+	"src/client/gamemode/CreativeMode.cpp"
+	"src/client/gamemode/CreativeMode.h"
 	"src/client/gamemode/MultiplayerGameMode.cpp"
 	"src/client/gamemode/MultiplayerGameMode.h"
 	"src/client/gamemode/SurvivalMode.cpp"
@@ -79,6 +81,8 @@ set(McBetaCpp_SOURCES
 	"src/client/gui/ConnectingScreen.h"
 	"src/client/gui/ControlsScreen.cpp"
 	"src/client/gui/ControlsScreen.h"
+	"src/client/gui/CreativeSearchScreen.cpp"
+	"src/client/gui/CreativeSearchScreen.h"
 	"src/client/gui/CreateWorldScreen.cpp"
 	"src/client/gui/CreateWorldScreen.h"
 	"src/client/gui/DeathScreen.cpp"
@@ -113,8 +117,6 @@ set(McBetaCpp_SOURCES
 	"src/client/gui/OptionsScreen.h"
 	"src/client/gui/PauseScreen.cpp"
 	"src/client/gui/PauseScreen.h"
-	"src/client/gui/DebugMenuScreen.cpp"
-	"src/client/gui/DebugMenuScreen.h"
 	"src/client/gui/StatisticsScreen.cpp"
 	"src/client/gui/StatisticsScreen.h"
 	"src/client/gui/Screen.cpp"

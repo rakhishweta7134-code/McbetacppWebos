@@ -23,6 +23,8 @@ Options::Option::Element *const OPTION_SCREEN_OPTIONS[] = {
 	&Options::Option::INVERT_MOUSE,
 	&Options::Option::SENSITIVITY,
 	&Options::Option::DIFFICULTY,
+	&Options::Option::PAUSE_ON_LOST_FOCUS,
+	&Options::Option::REDUCED_DEBUG_INFO,
 };
 
 void addOptionButton(std::vector<std::shared_ptr<Button>> &buttons, int_t x, int_t y, int_t id, Options::Option::Element &option, Options &options)
@@ -54,12 +56,12 @@ void OptionsScreen::init()
 		addOptionButton(buttons, width / 2 - 155 + i % 2 * 160, height / 6 + 24 * (i >> 1), i, option, options);
 	}
 	usernameField = std::make_unique<GuiTextField>(*this, font, width / 2 - 100,
-		height / 6 + 84, 200, 20, options.username);
+		height - 92, 200, 20, options.username);
 	usernameField->setMaxStringLength(16);
 
-	buttons.push_back(Util::make_shared<Button>(101, width / 2 - 100, height / 6 + 108, language.getElement(u"options.video")));
-	buttons.push_back(Util::make_shared<Button>(100, width / 2 - 100, height / 6 + 132, language.getElement(u"options.controls")));
-	buttons.push_back(Util::make_shared<Button>(200, width / 2 - 100, height / 6 + 168, language.getElement(u"gui.done")));
+	buttons.push_back(Util::make_shared<Button>(101, width / 2 - 100, height - 44, language.getElement(u"options.video")));
+	buttons.push_back(Util::make_shared<Button>(100, width / 2 - 100, height - 68, language.getElement(u"options.controls")));
+	buttons.push_back(Util::make_shared<Button>(200, width / 2 - 100, height - 20, language.getElement(u"gui.done")));
 }
 
 void OptionsScreen::saveUsername()
@@ -129,7 +131,7 @@ void OptionsScreen::render(int_t xm, int_t ym, float a)
 	renderBackground();
 	drawCenteredString(font, title, width / 2, 20, 0xFFFFFF);
 	drawString(font, language.getElement(u"options.username"), width / 2 - 100,
-		height / 6 + 72, 0xA0A0A0);
+		height - 105, 0xA0A0A0);
 	usernameField->drawTextBox();
 	Screen::render(xm, ym, a);
 }

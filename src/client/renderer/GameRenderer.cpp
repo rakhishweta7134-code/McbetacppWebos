@@ -81,6 +81,11 @@ void GameRenderer::tick()
 	float brightness = mc.level->getBrightness(Mth::floor(mc.player->x), Mth::floor(mc.player->y), Mth::floor(mc.player->z));
 	float dist = (3.0f - mc.options.viewDistance) / 3.0f;
 	float fogBrTarget = brightness * (1.0f - dist) + dist;
+	fogBrTarget = fogBrTarget * (0.5f + mc.options.gamma * 0.5f);
+	if (fogBrTarget < 0.0f)
+		fogBrTarget = 0.0f;
+	if (fogBrTarget > 1.0f)
+		fogBrTarget = 1.0f;
 	fogBr += (fogBrTarget - fogBr) * 0.1f;
 
 	ticks = javaIntAdd(ticks, 1);

@@ -15,6 +15,7 @@ private:
 	std::shared_ptr<GuiTextField> seedField;
 	jstring folderName;
 	bool createClicked = false;
+	int_t gameModeIndex = 0;
 
 public:
 	CreateWorldScreen(Minecraft &minecraft, std::shared_ptr<Screen> lastScreen);

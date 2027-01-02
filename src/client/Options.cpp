@@ -30,6 +30,15 @@ Options::Option::Element Options::Option::GRAPHICS = { false, false, u"options.g
 Options::Option::Element Options::Option::RENDER_SCALE = { false, false, u"options.renderScale" };
 Options::Option::Element Options::Option::PAD_LOOK = { true, false, u"options.padLook" };
 Options::Option::Element Options::Option::PAD_CURSOR = { true, false, u"options.padCursor" };
+Options::Option::Element Options::Option::GAMMA = { true, false, u"options.brightness" };
+Options::Option::Element Options::Option::PAUSE_ON_LOST_FOCUS = { false, true, u"options.pauseOnLostFocus" };
+Options::Option::Element Options::Option::SHOW_SUBTITLES = { false, true, u"options.showSubtitles" };
+Options::Option::Element Options::Option::REDUCED_DEBUG_INFO = { false, true, u"options.reducedDebugInfo" };
+Options::Option::Element Options::Option::HELD_ITEM_TOOLTIPS = { false, true, u"options.heldItemTooltips" };
+Options::Option::Element Options::Option::ADVANCED_ITEM_TOOLTIPS = { false, true, u"options.advancedItemTooltips" };
+Options::Option::Element Options::Option::SNEAK_MODE = { false, false, u"options.sneakMode" };
+Options::Option::Element Options::Option::SPRINT_MODE = { false, false, u"options.sprintMode" };
+Options::Option::Element Options::Option::AUTO_JUMP = { false, true, u"options.autoJump" };
 
 const char16_t *Options::RENDER_DISTANCE_NAMES[] = {
 	u"options.renderDistance.far",
@@ -165,6 +174,8 @@ void Options::set(Option::Element &option, float value)
 	}
 	else if (&option == &Option::SENSITIVITY)
 		mouseSensitivity = value;
+	else if (&option == &Option::GAMMA)
+		gamma = std::max(0.0f, std::min(1.0f, value));
 #ifdef MC_WEBOS
 	else if (&option == &Option::PAD_LOOK)
 	{
@@ -207,12 +218,32 @@ void Options::toggle(Option::Element &option, int_t add)
 		minecraft.levelRenderer.allChanged();
 	}
 	else if (&option == &Option::DIFFICULTY)
+	{
 		difficulty = (difficulty + add) & 3;
+		if (minecraft.level != nullptr)
+			minecraft.level->difficulty = difficulty;
+	}
 	else if (&option == &Option::GRAPHICS)
 	{
 		fancyGraphics = !fancyGraphics;
 		minecraft.levelRenderer.allChanged();
 	}
+	else if (&option == &Option::PAUSE_ON_LOST_FOCUS)
+		pauseOnLostFocus = !pauseOnLostFocus;
+	else if (&option == &Option::SHOW_SUBTITLES)
+		showSubtitles = !showSubtitles;
+	else if (&option == &Option::REDUCED_DEBUG_INFO)
+		reducedDebugInfo = !reducedDebugInfo;
+	else if (&option == &Option::HELD_ITEM_TOOLTIPS)
+		heldItemTooltips = !heldItemTooltips;
+	else if (&option == &Option::ADVANCED_ITEM_TOOLTIPS)
+		advancedItemTooltips = !advancedItemTooltips;
+	else if (&option == &Option::SNEAK_MODE)
+		sneakMode = (sneakMode + add + 2) % 2;
+	else if (&option == &Option::SPRINT_MODE)
+		sprintMode = (sprintMode + add + 2) % 2;
+	else if (&option == &Option::AUTO_JUMP)
+		autoJump = !autoJump;
 #ifdef MC_WEBOS
 	else if (&option == &Option::RENDER_SCALE)
 	{
@@ -232,6 +263,8 @@ float Options::getProgressValue(Option::Element &option)
 		return sound;
 	else if (&option == &Option::SENSITIVITY)
 		return mouseSensitivity;
+	else if (&option == &Option::GAMMA)
+		return gamma;
 #ifdef MC_WEBOS
 	else if (&option == &Option::PAD_LOOK)
 		return padScaleToProgress(padLook);
@@ -253,6 +286,18 @@ bool Options::getBooleanValue(Option::Element &option)
 		return ambientOcclusion;
 	else if (&option == &Option::ADVANCED_OPENGL)
 		return advancedOpengl;
+	else if (&option == &Option::PAUSE_ON_LOST_FOCUS)
+		return pauseOnLostFocus;
+	else if (&option == &Option::SHOW_SUBTITLES)
+		return showSubtitles;
+	else if (&option == &Option::REDUCED_DEBUG_INFO)
+		return reducedDebugInfo;
+	else if (&option == &Option::HELD_ITEM_TOOLTIPS)
+		return heldItemTooltips;
+	else if (&option == &Option::ADVANCED_ITEM_TOOLTIPS)
+		return advancedItemTooltips;
+	else if (&option == &Option::AUTO_JUMP)
+		return autoJump;
 	return false;
 }
 
@@ -325,6 +370,10 @@ jstring Options::getMessage(Option::Element &option)
 		else
 			return result + l.getElement(u"options.graphics.fast");
 	}
+	else if (&option == &Option::SNEAK_MODE)
+		return result + l.getElement(sneakMode == 0 ? u"options.mode.hold" : u"options.mode.toggle");
+	else if (&option == &Option::SPRINT_MODE)
+		return result + l.getElement(sprintMode == 0 ? u"options.mode.hold" : u"options.mode.toggle");
 
 	return result;
 }
@@ -385,6 +434,24 @@ void Options::load()
 			difficulty = std::stoi(value);
 		if (key == "fancyGraphics")
 			fancyGraphics = value == "true";
+		if (key == "gamma")
+			gamma = std::max(0.0f, std::min(1.0f, readFloat(value)));
+		if (key == "pauseOnLostFocus")
+			pauseOnLostFocus = value == "true";
+		if (key == "showSubtitles")
+			showSubtitles = value == "true";
+		if (key == "reducedDebugInfo")
+			reducedDebugInfo = value == "true";
+		if (key == "heldItemTooltips")
+			heldItemTooltips = value == "true";
+		if (key == "advancedItemTooltips")
+			advancedItemTooltips = value == "true";
+		if (key == "sneakMode")
+			sneakMode = std::stoi(value) == 1 ? 1 : 0;
+		if (key == "sprintMode")
+			sprintMode = std::stoi(value) == 1 ? 1 : 0;
+		if (key == "autoJump")
+			autoJump = value == "true";
 #ifdef MC_WEBOS
 		if (key == "webosProfile")
 			webosProfile = std::stoi(value);
@@ -444,6 +511,15 @@ void Options::save()
 	*os << "advancedOpengl:" << advancedOpengl << '\n';
 	*os << "difficulty:" << difficulty << '\n';
 	*os << "fancyGraphics:" << fancyGraphics << '\n';
+	*os << "gamma:" << gamma << '\n';
+	*os << "pauseOnLostFocus:" << pauseOnLostFocus << '\n';
+	*os << "showSubtitles:" << showSubtitles << '\n';
+	*os << "reducedDebugInfo:" << reducedDebugInfo << '\n';
+	*os << "heldItemTooltips:" << heldItemTooltips << '\n';
+	*os << "advancedItemTooltips:" << advancedItemTooltips << '\n';
+	*os << "sneakMode:" << sneakMode << '\n';
+	*os << "sprintMode:" << sprintMode << '\n';
+	*os << "autoJump:" << autoJump << '\n';
 #ifdef MC_WEBOS
 	*os << "webosProfile:" << webosProfile << '\n';
 	*os << "renderScale:" << renderScale << '\n';

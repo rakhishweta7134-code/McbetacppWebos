@@ -391,8 +391,6 @@ void onActionChanged(Action a, bool down)
 				tapKey(SDLK_t); // open chat (default chat key)
 			break;
 		case A_NUM9:
-			if (down)
-				tapKey(SDLK_F7); // debug menu (9 also looks right while held, see update())
 			break;
 		default:
 			break; // 5/7/8 look around, handled continuously in update()
@@ -739,7 +737,7 @@ void processRaw(const RawEvent &e)
 //  LT           place / use (right click) Y            E (closes the inventory)
 //  RB / LB      next / previous slot     RT / LT      left / right click
 //  Start        Escape                   RB / LB      scroll
-//  D-pad up     F3 (debug screen)        D-pad       moves the cursor exactly one inventory
+//  D-pad up     Creative flight toggle   D-pad       moves the cursor exactly one inventory
 //  D-pad down   -                                    slot per press (repeats while held);
 //  D-pad l/r    -                                    keyboard up: moves over the keys;
 //                                                    text screens: D-pad down toggles the keyboard
@@ -997,11 +995,7 @@ void padButton(SDL_GameControllerButton b, bool down)
 			break;
 
 		case SDL_CONTROLLER_BUTTON_RIGHTSTICK:
-			// In a menu, R3 is the existing cursor-precision modifier read
-			// elsewhere via g_padButton[]; only treat it as "open debug menu"
-			// during actual gameplay so the two don't collide.
-			if (down && !menu)
-				tapKey(SDLK_F7); // debug menu
+			// R3 is reserved for precision cursor movement in menus.
 			break;
 
 		case SDL_CONTROLLER_BUTTON_DPAD_UP:
@@ -1012,7 +1006,7 @@ void padButton(SDL_GameControllerButton b, bool down)
 				else if (menu)
 					padStepPress(0, now); // one slot up
 				else
-					tapKey(SDLK_F3); // debug screen
+					tapKey(SDLK_F6); // creative flight toggle
 			}
 			break;
 

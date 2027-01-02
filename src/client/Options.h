@@ -58,9 +58,19 @@ public:
 		static Element RENDER_SCALE;  // webOS: render resolution (Auto / 100% / 80% / 67% / 50%)
 		static Element PAD_LOOK;      // webOS: gamepad camera speed
 		static Element PAD_CURSOR;    // webOS: gamepad menu cursor speed
+		static Element GAMMA;
+		static Element PAUSE_ON_LOST_FOCUS;
+		static Element SHOW_SUBTITLES;
+		static Element REDUCED_DEBUG_INFO;
+		static Element HELD_ITEM_TOOLTIPS;
+		static Element ADVANCED_ITEM_TOOLTIPS;
+		static Element SNEAK_MODE;
+		static Element SPRINT_MODE;
+		static Element AUTO_JUMP;
 
-		static constexpr Element *values[16] = {
-			&MUSIC, &SOUND, &INVERT_MOUSE, &SENSITIVITY, &RENDER_DISTANCE, &VIEW_BOBBING, &ANAGLYPH, &LIMIT_FRAMERATE, &GUI_SCALE, &AMBIENT_OCCLUSION, &ADVANCED_OPENGL, &DIFFICULTY, &GRAPHICS, &RENDER_SCALE, &PAD_LOOK, &PAD_CURSOR
+		static constexpr Element *values[25] = {
+			&MUSIC, &SOUND, &INVERT_MOUSE, &SENSITIVITY, &RENDER_DISTANCE, &VIEW_BOBBING, &ANAGLYPH, &LIMIT_FRAMERATE, &GUI_SCALE, &AMBIENT_OCCLUSION, &ADVANCED_OPENGL, &DIFFICULTY, &GRAPHICS, &RENDER_SCALE, &PAD_LOOK, &PAD_CURSOR, &GAMMA,
+			&PAUSE_ON_LOST_FOCUS, &SHOW_SUBTITLES, &REDUCED_DEBUG_INFO, &HELD_ITEM_TOOLTIPS, &ADVANCED_ITEM_TOOLTIPS, &SNEAK_MODE, &SPRINT_MODE, &AUTO_JUMP
 		};
 	};
 
@@ -131,6 +141,15 @@ private:
 
 public:
 	int_t difficulty = 2;
+	float gamma = 1.0f;
+	bool pauseOnLostFocus = true;
+	bool showSubtitles = false;
+	bool reducedDebugInfo = false;
+	bool heldItemTooltips = true;
+	bool advancedItemTooltips = false;
+	int_t sneakMode = 0;
+	int_t sprintMode = 0;
+	bool autoJump = false;
 
 	bool hideGui = false;
 	bool thirdPersonView = false;

@@ -4,11 +4,14 @@
 #include <stdexcept>
 
 #include "client/Minecraft.h"
+#include "client/Options.h"
 #include "client/locale/Language.h"
 
 #include "client/gamemode/SurvivalMode.h"
+#include "client/gamemode/CreativeMode.h"
 #include "client/gui/GuiTextField.h"
 #include "client/gui/SelectWorldScreen.h"
+#include "client/gui/SmallButton.h"
 
 #include "java/File.h"
 #include "java/Number.h"
@@ -142,6 +145,9 @@ void CreateWorldScreen::init()
 	lwjgl::Keyboard::enableRepeatEvents(true);
 	buttons.push_back(Util::make_shared<Button>(0, width / 2 - 100, height / 4 + 108, language.getElement(u"selectWorld.create")));
 	buttons.push_back(Util::make_shared<Button>(1, width / 2 - 100, height / 4 + 132, language.getElement(u"gui.cancel")));
+	buttons.push_back(Util::make_shared<SmallButton>(2, width / 2 - 100, height / 4 + 156, 200, 20,
+		minecraft.options.getMessage(Options::Option::DIFFICULTY)));
+	buttons.push_back(Util::make_shared<Button>(3, width / 2 - 100, height / 4 + 180, 200, 20, u"Game Mode: Survival"));
 	worldNameField = Util::make_shared<GuiTextField>(*this, font, width / 2 - 100, 60, 200, 20, language.getElement(u"selectWorld.newWorld"));
 	worldNameField->isFocused = true;
 	worldNameField->setMaxStringLength(32);
@@ -190,6 +196,18 @@ void CreateWorldScreen::buttonClicked(Button &button)
 		minecraft.setScreen(Util::make_shared<SelectWorldScreen>(minecraft, lastScreen));
 		return;
 	}
+	if (button.id == 2)
+	{
+		minecraft.options.toggle(Options::Option::DIFFICULTY, 1);
+		button.msg = minecraft.options.getMessage(Options::Option::DIFFICULTY);
+		return;
+	}
+	if (button.id == 3)
+	{
+		gameModeIndex = (gameModeIndex + 1) % 2;
+		button.msg = gameModeIndex == 0 ? u"Game Mode: Survival" : u"Game Mode: Creative";
+		return;
+	}
 
 	if (button.id == 0)
 	{
@@ -198,7 +216,9 @@ void CreateWorldScreen::buttonClicked(Button &button)
 
 		createClicked = true;
 		minecraft.setScreen(nullptr);
-		minecraft.gameMode = Util::make_shared<SurvivalMode>(minecraft);
+		minecraft.gameMode = gameModeIndex == 1
+			? std::static_pointer_cast<GameMode>(Util::make_shared<CreativeMode>(minecraft))
+			: std::static_pointer_cast<GameMode>(Util::make_shared<SurvivalMode>(minecraft));
 		minecraft.selectLevel(folderName, worldNameField->getText(), parseSeed());
 		minecraft.setScreen(nullptr);
 	}

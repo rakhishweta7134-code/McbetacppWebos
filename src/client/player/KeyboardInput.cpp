@@ -1,6 +1,7 @@
 #include "client/player/KeyboardInput.h"
 
 #include "client/Options.h"
+#include "world/entity/player/Player.h"
 
 KeyboardInput::KeyboardInput(Options &options) : options(options)
 {
@@ -23,6 +24,7 @@ void KeyboardInput::setKey(int_t key, bool state)
 void KeyboardInput::releaseAllKeys()
 {
 	keys.fill(false);
+	sneakKeyDownLastTick = false;
 }
 
 void KeyboardInput::tick(Player &player)
@@ -36,7 +38,13 @@ void KeyboardInput::tick(Player &player)
 	if (keys[KEY_RIGHT]) xa--;
 
 	jumping = keys[KEY_JUMP];
-	sneaking = keys[KEY_SNEAK];
+	if (options.autoJump && player.onGround && player.horizontalCollision)
+		jumping = true;
+	bool sneakKeyDown = keys[KEY_SNEAK];
+	if (options.sneakMode == 1 && sneakKeyDown && !sneakKeyDownLastTick)
+		sneakToggled = !sneakToggled;
+	sneaking = options.sneakMode == 1 ? sneakToggled : sneakKeyDown;
+	sneakKeyDownLastTick = sneakKeyDown;
 
 	if (sneaking)
 	{

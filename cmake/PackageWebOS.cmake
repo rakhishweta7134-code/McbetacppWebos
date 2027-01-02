@@ -22,7 +22,15 @@ set(WEBOS_PACKAGE_ARCH "arm")
 # App root: executable, appinfo.json, icon, game resources.
 install(TARGETS McBetaCpp RUNTIME DESTINATION .)
 install(FILES "${CMAKE_CURRENT_BINARY_DIR}/appinfo.json" icon.png DESTINATION .)
-install(DIRECTORY resource/ DESTINATION resource)
+# Background tracks and jukebox albums account for most of the resource tree.
+# Keep gameplay sound effects, but omit music and the large ambient loop bank
+# from the TV package to stay within the lightweight distribution budget.
+install(DIRECTORY resource/ DESTINATION resource
+	PATTERN "music" EXCLUDE
+	PATTERN "newmusic" EXCLUDE
+	PATTERN "streaming" EXCLUDE
+	PATTERN "loops" EXCLUDE
+)
 
 # lib/: only the SDL2 runtime, as one real file named by its SONAME
 # (the executable's RPATH is $ORIGIN/lib).

@@ -329,11 +329,14 @@ void Gui::render(float a, bool inScreen, int_t xm, int_t ym)
 		str = u"Allocated memory: " + String::toString(totalMemory * 100 / maxMemory) + u"% (" + String::toString(totalMemory / 1024 / 1024) + u"MB)";
 		drawString(font, str, width - font.width(str) - 2, 12, 0xE0E0E0);
 
-		drawString(font, u"x: " + String::toString(minecraft.player->x), 2, 64, 0xE0E0E0);
-		drawString(font, u"y: " + String::toString(minecraft.player->y), 2, 72, 0xE0E0E0);
-		drawString(font, u"z: " + String::toString(minecraft.player->z), 2, 80, 0xE0E0E0);
-		int_t facing = Mth::floor(static_cast<double>(minecraft.player->yRot * 4.0f / 360.0f) + 0.5) & 3;
-		drawString(font, u"f: " + String::toString(facing), 2, 88, 0xE0E0E0);
+		if (!minecraft.options.reducedDebugInfo)
+		{
+			drawString(font, u"x: " + String::toString(minecraft.player->x), 2, 64, 0xE0E0E0);
+			drawString(font, u"y: " + String::toString(minecraft.player->y), 2, 72, 0xE0E0E0);
+			drawString(font, u"z: " + String::toString(minecraft.player->z), 2, 80, 0xE0E0E0);
+			int_t facing = Mth::floor(static_cast<double>(minecraft.player->yRot * 4.0f / 360.0f) + 0.5) & 3;
+			drawString(font, u"f: " + String::toString(facing), 2, 88, 0xE0E0E0);
+		}
 	}
 	else if (ClientTarget::isAlphaPlace())
 	{

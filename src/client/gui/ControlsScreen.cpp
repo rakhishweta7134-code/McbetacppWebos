@@ -37,6 +37,9 @@ void ControlsScreen::init()
 	buttons.push_back(Util::make_shared<SlideButton>(PAD_CURSOR_ID, width / 2 + 5, height / 6 + 120, &Options::Option::PAD_CURSOR,
 		options.getMessage(Options::Option::PAD_CURSOR), options.getProgressValue(Options::Option::PAD_CURSOR)));
 #endif
+	buttons.push_back(Util::make_shared<SmallButton>(201, width / 2 - 155, height / 6 + 144, 150, 20,
+		options.getMessage(Options::Option::SNEAK_MODE)));
+
 
 	buttons.push_back(Util::make_shared<Button>(200, width / 2 - 100, height / 6 + 168, language.getElement(u"gui.done")));
 	title = language.getElement(u"controls.title");
@@ -50,6 +53,12 @@ void ControlsScreen::buttonClicked(Button &button)
 	if (button.id == PAD_LOOK_ID || button.id == PAD_CURSOR_ID)
 	{
 		return; // sliders: SlideButton already applied the value
+	}
+	if (button.id == 201)
+	{
+		options.toggle(Options::Option::SNEAK_MODE, 1);
+		button.msg = options.getMessage(Options::Option::SNEAK_MODE);
+		return;
 	}
 
 	if (button.id == 200)

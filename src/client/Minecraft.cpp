@@ -16,7 +16,6 @@
 #include "client/gui/ScreenSizeCalculator.h"
 #include "client/gui/ChatScreen.h"
 #include "client/gui/PauseScreen.h"
-#include "client/gui/DebugMenuScreen.h"
 #include "client/gui/AchievementToast.h"
 #include "client/gui/SleepScreen.h"
 #include "client/title/TitleScreen.h"
@@ -735,6 +734,8 @@ void Minecraft::run()
 #else
 			if (!lwjgl::Display::isActive())
 			{
+				if (options.pauseOnLostFocus && screen == nullptr)
+					pauseGame();
 				if (fullscreen)
 					toggleFullscreen();
 				std::this_thread::sleep_for(std::chrono::milliseconds(10));
@@ -755,8 +756,7 @@ void Minecraft::run()
 			g_perf.renderMs += perfMs(g_perf.mark, perfRenderEnd);
 #endif
 			// Present the frame only after all world/GUI/title rendering is done.
-			if (!lwjgl::Keyboard::isKeyDown(lwjgl::Keyboard::KEY_F7))
-				lwjgl::Display::update();
+			lwjgl::Display::update();
 
 #ifdef MC_WEBOS
 			const auto perfSwapEnd = std::chrono::steady_clock::now();
@@ -765,9 +765,6 @@ void Minecraft::run()
 			g_perf.frames++;
 #endif
 			std::this_thread::yield();
-			if (lwjgl::Keyboard::isKeyDown(lwjgl::Keyboard::KEY_F7))
-				lwjgl::Display::update();
-
 			screenshotListener();
 
 			if (!fullscreen)
@@ -1265,8 +1262,9 @@ void Minecraft::tick()
 						options.thirdPersonView = !options.thirdPersonView;
 					if (lwjgl::Keyboard::getEventKey() == lwjgl::Keyboard::KEY_F8)
 						options.smoothCamera = !options.smoothCamera;
-					if (lwjgl::Keyboard::getEventKey() == lwjgl::Keyboard::KEY_F7 && player != nullptr)
-						setScreen(Util::make_shared<DebugMenuScreen>(*this));
+					if (lwjgl::Keyboard::getEventKey() == lwjgl::Keyboard::KEY_F6
+						&& player != nullptr && gameMode != nullptr && gameMode->isCreativeMode())
+						player->flying = !player->flying;
 					if (lwjgl::Keyboard::getEventKey() == options.keyDrop.key && player != nullptr)
 						player->drop();
 					if (lwjgl::Keyboard::getEventKey() == options.keyInventory.key && player != nullptr)

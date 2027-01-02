@@ -19,6 +19,8 @@ public:
 private:
 	std::array<bool, 10> keys = {};
 	Options &options;
+	bool sneakKeyDownLastTick = false;
+	bool sneakToggled = false;
 
 public:
 	KeyboardInput(Options &options);

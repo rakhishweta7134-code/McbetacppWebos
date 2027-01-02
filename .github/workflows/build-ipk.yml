@@ -1,0 +1,80 @@
+name: Build webOS IPK
+
+on:
+  push:
+    branches:
+      - fix/webos-java-settings
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build ARM webOS package
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Download ares-package
+        uses: robinraju/release-downloader@v1.12
+        with:
+          repository: webosbrew/ares-cli-rs
+          latest: true
+          fileName: ares-package_*_amd64.deb
+          out-file-path: temp
+
+      - name: Install build and packaging tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build ./temp/*.deb
+
+      - name: Download webOS ARM toolchain
+        uses: robinraju/release-downloader@v1.12
+        with:
+          repository: openlgtv/buildroot-nc4
+          tag: webos-a38c582
+          fileName: arm-webos-linux-gnueabi_sdk-buildroot-x86_64.tar.gz
+          out-file-path: /tmp
+          extract: true
+
+      - name: Relocate webOS toolchain
+        working-directory: /tmp
+        run: ./arm-webos-linux-gnueabi_sdk-buildroot/relocate-sdk.sh
+
+      - name: Configure CMake with Ninja
+        run: >-
+          cmake -S . -B build/webos -G Ninja
+          -DCMAKE_TOOLCHAIN_FILE=/tmp/arm-webos-linux-gnueabi_sdk-buildroot/share/buildroot/toolchainfile.cmake
+          -DCMAKE_BUILD_TYPE=Release
+          -DB173_WEBOS=ON
+
+      - name: Build and package IPK
+        run: cmake --build build/webos --target webos-package --parallel 2
+
+      - name: Upload webOS IPK
+        uses: actions/upload-artifact@v4
+        with:
+          name: webos-ipk-${{ github.run_number }}
+          path: dist/*.ipk
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Enforce 10 MB package limit
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          packages = list(Path("dist").glob("*.ipk"))
+          if len(packages) != 1:
+              raise SystemExit(f"Expected exactly one IPK, found {len(packages)}")
+
+          size = packages[0].stat().st_size
+          limit = 10_000_000
+          print(f"{packages[0]}: {size:,} bytes (limit: {limit:,} bytes)")
+          if size >= limit:
+              raise SystemExit("IPK must be smaller than 10 MB")
+          PY

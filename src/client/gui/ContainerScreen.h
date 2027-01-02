@@ -11,7 +11,7 @@ protected:
 	static bool shouldClose(bool alive, bool removed);
 
 public:
-	// Also used by DebugMenuScreen to label the item it's about to give.
+	// Shared item name formatting for inventory tooltips and creative search.
 	static jstring getTooltipName(const ItemInstance &stack);
 
 	void tick() override;

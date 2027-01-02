@@ -24,6 +24,7 @@ Options::Option::Element *const VIDEO_OPTIONS[] = {
 	&Options::Option::VIEW_BOBBING,
 	&Options::Option::GUI_SCALE,
 	&Options::Option::ADVANCED_OPENGL,
+	&Options::Option::GAMMA,
 #ifdef MC_WEBOS
 	&Options::Option::RENDER_SCALE,
 #endif

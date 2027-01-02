@@ -115,9 +115,11 @@ void LocalPlayer::aiStep()
 
 	Player::aiStep();
 
-	// Debug menu "fly": bypass gravity/collision on the Y axis entirely and
-	// move straight up/down off the jump and sneak keys, matching the same
-	// keys used for swimming so it doesn't need extra bindings.
+	if (minecraft.gameMode == nullptr || !minecraft.gameMode->isCreativeMode())
+		flying = false;
+	else
+		health = MAX_HEALTH;
+
 	if (flying)
 	{
 		fallDistance = 0.0f;
